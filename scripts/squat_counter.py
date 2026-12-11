@@ -11,7 +11,10 @@ import numpy as np
 import torch
 from ultralytics import YOLO
 
-from mqtt_publisher import MqttRepPublisher
+if __package__:
+    from .mqtt_publisher import MqttRepPublisher
+else:
+    from mqtt_publisher import MqttRepPublisher
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -242,6 +245,76 @@ def annotate_frame(
     return annotated
 
 
+def process_frame(
+    frame: np.ndarray,
+    pose_model: YOLO,
+    device_name: str,
+    counter: SquatRepCounter,
+    angle_history: deque[float],
+    minimum_confidence: float,
+    mqtt_publisher: MqttRepPublisher | None = None,
+) -> tuple[np.ndarray, str, bool]:
+    """Analyze one frame and return its annotated output, prompt, and angle validity."""
+    pose_result = pose_model.predict(
+        source=frame, device=device_name, verbose=False
+    )[0]
+    angle = None
+    valid_angle = False
+    status = "Stand tall to start"
+
+    if pose_result.keypoints is not None and pose_result.boxes is not None:
+        all_keypoints = pose_result.keypoints.xy.cpu().numpy()
+        all_boxes = pose_result.boxes.xyxy.cpu().numpy()
+        all_confidences = (
+            pose_result.keypoints.conf.cpu().numpy()
+            if pose_result.keypoints.conf is not None
+            else None
+        )
+        if len(all_keypoints) and len(all_boxes):
+            areas = (all_boxes[:, 2] - all_boxes[:, 0]) * (
+                all_boxes[:, 3] - all_boxes[:, 1]
+            )
+            person_index = int(np.argmax(areas))
+            confidences = (
+                all_confidences[person_index]
+                if all_confidences is not None
+                else None
+            )
+            selected = choose_side(
+                all_keypoints[person_index],
+                confidences,
+                minimum_confidence,
+            )
+            if selected is not None:
+                points, side = selected
+                angle = knee_angle_degrees(points, side)
+                angle_history.append(angle)
+                smoothed_angle = float(np.median(angle_history))
+                previous_repetitions = counter.repetitions
+                _, status = counter.update(smoothed_angle)
+                if (
+                    mqtt_publisher is not None
+                    and counter.repetitions > previous_repetitions
+                ):
+                    mqtt_publisher.publish_repetitions(counter.repetitions)
+                angle = smoothed_angle
+                valid_angle = True
+            else:
+                angle_history.clear()
+                status = "Turn sideways; keep hip, knee and ankle visible"
+        else:
+            angle_history.clear()
+            status = "No person detected — show your full body"
+    else:
+        angle_history.clear()
+        status = "No person detected — show your full body"
+
+    output = annotate_frame(
+        frame, pose_result, counter.repetitions, angle, status
+    )
+    return output, status, valid_angle
+
+
 def run_counter(args: argparse.Namespace, source: str) -> int:
     """Open the chosen source, count reps, and clean up resources at the end."""
     # Fail early for missing model files or invalid command-line values.
@@ -301,69 +374,16 @@ def run_counter(args: argparse.Namespace, source: str) -> int:
                 break
 
             frame_index += 1
-            results = pose_model.predict(
-                source=frame, device=device_name, verbose=False
+            output, _, valid_angle = process_frame(
+                frame,
+                pose_model,
+                device_name,
+                counter,
+                angle_history,
+                args.keypoint_confidence,
+                mqtt_publisher,
             )
-            pose_result = results[0]
-            angle = None
-
-            if pose_result.keypoints is not None and pose_result.boxes is not None:
-                all_keypoints = pose_result.keypoints.xy.cpu().numpy()
-                all_boxes = pose_result.boxes.xyxy.cpu().numpy()
-                all_confidences = (
-                    pose_result.keypoints.conf.cpu().numpy()
-                    if pose_result.keypoints.conf is not None
-                    else None
-                )
-                if len(all_keypoints) and len(all_boxes):
-                    # Select the largest person to avoid counting a bystander.
-                    areas = (all_boxes[:, 2] - all_boxes[:, 0]) * (
-                        all_boxes[:, 3] - all_boxes[:, 1]
-                    )
-                    person_index = int(np.argmax(areas))
-                    confidences = (
-                        all_confidences[person_index]
-                        if all_confidences is not None
-                        else None
-                    )
-                    selected = choose_side(
-                        all_keypoints[person_index],
-                        confidences,
-                        args.keypoint_confidence,
-                    )
-                    if selected is not None:
-                        points, side = selected
-                        angle = knee_angle_degrees(points, side)
-                        # Smooth the measurement so single-frame noise is less likely
-                        # to change the movement state.
-                        angle_history.append(angle)
-                        smoothed_angle = float(np.median(angle_history))
-                        valid_angle_frames += 1
-                        previous_repetitions = counter.repetitions
-                        _, status = counter.update(smoothed_angle)
-                        # Send an MQTT update only after a new rep has been counted.
-                        if (
-                            mqtt_publisher is not None
-                            and counter.repetitions > previous_repetitions
-                        ):
-                            mqtt_publisher.publish_repetitions(
-                                counter.repetitions
-                            )
-                        angle = smoothed_angle
-                    else:
-                        angle_history.clear()
-                        status = "Turn sideways; keep hip, knee and ankle visible"
-                else:
-                    angle_history.clear()
-                    status = "No person detected — show your full body"
-            else:
-                angle_history.clear()
-                status = "No person detected — show your full body"
-
-            # Overlay feedback and display the frame unless headless mode was chosen.
-            output = annotate_frame(
-                frame, pose_result, counter.repetitions, angle, status
-            )
+            valid_angle_frames += int(valid_angle)
             last_output = output
             if not args.headless:
                 cv2.imshow(window_name, output)

@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0a0b">
+    <title>GYM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,800;1,900&family=Outfit:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body class="booting is-guest">
+    <div class="loading-screen" role="status" aria-label="Loading">
+      <span class="loading-spinner" aria-hidden="true"></span>
+    </div>
+
+    <!-- ICON SPRITE -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style="stop-color:var(--t1,#ffd24a)"/>
+          <stop offset="1" style="stop-color:var(--t2,#d98a00)"/>
+        </linearGradient>
+        <linearGradient id="g-ribbon" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ff7a1a"/>
+          <stop offset="1" stop-color="#d94a00"/>
+        </linearGradient>
+      </defs>
+
+      <symbol id="i-logo" viewBox="0 0 48 32">
+        <g fill="currentColor">
+          <rect x="2" y="9" width="4" height="14" rx="2"/>
+          <rect x="9" y="3" width="4" height="26" rx="2"/>
+          <rect x="16" y="7" width="4" height="18" rx="2"/>
+          <rect x="28" y="7" width="4" height="18" rx="2"/>
+          <rect x="35" y="3" width="4" height="26" rx="2"/>
+          <rect x="42" y="9" width="4" height="14" rx="2"/>
+        </g>
+        <path d="M21.5 16h5M24 13.5v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      </symbol>
+
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-programs" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l1 2h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3z"/><path d="M8 12h8M8 16h5"/></g></symbol>
+      <symbol id="i-trophy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6"/></g></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 21a8.2 8.2 0 0 1 16.4 0z"/></g></symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.5c.8 4 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.2 1-3.6 2.2-4.6.2 2 1 3 2 3.2-.3-3.2-.4-6.4 1.3-9.6z" fill="currentColor"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></g></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-crown" viewBox="0 0 24 24"><path d="M2.5 7.5l5 4.5L12 4l4.5 8 5-4.5L19.5 19h-15z" fill="currentColor"/></symbol>
+      <symbol id="i-bars" viewBox="0 0 24 24"><g fill="currentColor"><rect x="2" y="14" width="5" height="8" rx="1.2"/><rect x="9.5" y="8" width="5" height="14" rx="1.2"/><rect x="17" y="2" width="5" height="20" rx="1.2"/></g></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="7.5" r="3.6"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0z"/><circle cx="4.6" cy="9.6" r="2.4"/><path d="M0.6 18.2a4.6 4.6 0 0 1 5.6-4.4 8 8 0 0 0-1.8 4.4z"/><circle cx="19.4" cy="9.6" r="2.4"/><path d="M23.4 18.2a4.6 4.6 0 0 0-5.6-4.4 8 8 0 0 1 1.8 4.4z"/></g></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.8 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2L4.5 14h6.5l-1 8 9-12h-6.5z" fill="currentColor"/></symbol>
+      <symbol id="i-cal" viewBox="0 0 24 24"><g fill="currentColor"><path d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 5v11h14V9z" fill-rule="evenodd"/><rect x="7" y="2" width="2.4" height="4" rx="1"/><rect x="14.6" y="2" width="2.4" height="4" rx="1"/><rect x="6.6" y="11" width="3" height="2.6" rx=".6"/><rect x="10.5" y="11" width="3" height="2.6" rx=".6"/><rect x="14.4" y="11" width="3" height="2.6" rx=".6"/><rect x="6.6" y="15.2" width="3" height="2.6" rx=".6"/><rect x="10.5" y="15.2" width="3" height="2.6" rx=".6"/></g></symbol>
+      <symbol id="i-apple" viewBox="0 0 24 24"><g fill="currentColor"><path d="M12 7.2c-2.6-1.8-7-.6-7 4.6 0 4.2 3 9.2 5.2 9.2 1 0 1.3-.5 1.8-.5s.8.5 1.8.5c2.2 0 5.2-5 5.2-9.2 0-5.2-4.4-6.4-7-4.6z"/><path d="M12 7c0-2.2 1.2-4 3.4-4.6-.1 2.4-1.2 4-3.4 4.6z"/></g></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h4M16 17l5-5-5-5M21 12H9"/></g></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+
+      <!-- tier medal -->
+      <symbol id="i-medal" viewBox="0 0 120 132">
+        <path d="M34 78L18 120l20-9 10 18 14-44z" fill="url(#g-ribbon)"/>
+        <path d="M86 78l16 42-20-9-10 18-14-44z" fill="url(#g-ribbon)"/>
+        <circle cx="60" cy="56" r="50" fill="none" stroke="url(#g-gold)" stroke-width="10" stroke-dasharray="9 5.2" stroke-linecap="round"/>
+        <circle cx="60" cy="56" r="46" fill="url(#g-gold)"/>
+        <circle cx="60" cy="56" r="37" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
+        <circle cx="60" cy="56" r="34" fill="rgba(0,0,0,.12)"/>
+        <path d="M60 30l7.6 15.6 17.2 2.4-12.5 12.1 3 17.1L60 69.1 44.7 77.2l3-17.1-12.5-12.1 17.2-2.4z" fill="url(#g-gold)" stroke="rgba(255,255,255,.7)" stroke-width="2" stroke-linejoin="round"/>
+      </symbol>
+    </svg>
+
+    <div class="bg" aria-hidden="true"></div>
+
+    <!-- ============ HEADER ============ -->
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="GYM home">
+        <svg class="brand-mark" aria-hidden="true"><use href="#i-logo"/></svg>
+        <span class="brand-name">GYM</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main">
+        <a class="nav-link active" href="/" data-auth="guest">Home</a>
+        <button class="nav-link" type="button" data-view="home" data-auth="user">Home</button>
+        <button class="nav-link" type="button" data-view="programs" data-auth="user">Programs</button>
+        <button class="nav-link" type="button" data-view="rank" data-auth="user">Rank</button>
+        <button class="nav-link" type="button" data-view="profile" data-auth="user">Profile</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="join-btn" type="button" id="join-now" data-auth="guest">Join Now <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <button class="avatar-btn" type="button" data-view="profile" data-auth="user" aria-label="Open profile">
+          <span class="avatar" data-avatar-initial>A</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="page">
+      <!-- ============ LANDING (signed out) ============ -->
+      <section id="landing" class="landing" aria-label="Welcome">
+        <div class="hero-copy">
+          <p class="hero-pill"><svg aria-hidden="true"><use href="#i-bolt"/></svg> Train • Track • Transform</p>
+          <h1><span class="l1">Build a</span><span class="l2">Stronger</span><span class="l3">You</span></h1>
+          <p class="hero-sub">Train harder. Live healthier. Be the best version of yourself.</p>
+          <div class="hero-actions">
+            <button class="btn-primary" type="button" data-open-auth="register">Get Started <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <button class="ghost-circle" type="button" data-open-auth="login">
+              <span class="circle"><svg aria-hidden="true"><use href="#i-user"/></svg></span>
+              <span>Sign in</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-strip" aria-label="Highlights">
+          <div class="strip-item"><svg aria-hidden="true"><use href="#i-users"/></svg><div><strong>2.5K+</strong><span>Members</span></div></div>
+          <div class="strip-item"><svg aria-hidden="true"><use href="#i-trophy"/></svg><div><strong>98%</strong><span>Satisfaction</span></div></div>
+          <div class="strip-item"><svg aria-hidden="true"><use href="#i-star"/></svg><div><strong>4.9/5</strong><span>Rating</span></div></div>
+        </div>
+
+        <div class="feature-row">
+          <div class="feature-card"><svg class="f-icon" aria-hidden="true"><use href="#i-logo"/></svg><div><strong>Personal Training</strong><span>Get expert guidance</span></div><span class="f-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
+          <div class="feature-card"><svg class="f-icon" aria-hidden="true"><use href="#i-bars"/></svg><div><strong>Progress Tracking</strong><span>Monitor your results</span></div><span class="f-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
+          <div class="feature-card"><svg class="f-icon" aria-hidden="true"><use href="#i-apple"/></svg><div><strong>Nutrition Plans</strong><span>Fuel your body</span></div><span class="f-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
+          <div class="feature-card"><svg class="f-icon" aria-hidden="true"><use href="#i-cal"/></svg><div><strong>Flexible Schedule</strong><span>Train on your terms</span></div><span class="f-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
+        </div>
+
+        <!-- mobile-only -->
+        <span class="chip chip-white" aria-hidden="true">Stay Muscular</span>
+        <span class="chip chip-orange" aria-hidden="true">Workout Today</span>
+        <div class="mobile-cta">
+          <button class="cta-pill" type="button" data-open-auth="register">
+            <span class="cta-circle"><svg aria-hidden="true"><use href="#i-chev"/></svg></span>
+            <span class="cta-label">Let’s Get Started</span>
+          </button>
+          <p class="cta-alt">Already have account? <button type="button" data-open-auth="login">Sign in</button></p>
+        </div>
+      </section>
+
+      <!-- ============ APP (signed in) ============ -->
+      <section id="app-panel" class="app" hidden>
+
+        <!-- HOME -->
+        <div class="view" id="view-home" data-view-name="home">
+          <div class="view-head">
+            <div>
+              <p class="muted-line">Welcome back,</p>
+              <h2 class="view-title" data-user-name>Athlete</h2>
+            </div>
+          </div>
+
+          <div class="stat-trio">
+            <div class="stat-tile"><svg aria-hidden="true"><use href="#i-trophy"/></svg><strong data-rank-short>–</strong><span>Rank</span></div>
+            <div class="stat-tile"><svg aria-hidden="true"><use href="#i-flame"/></svg><strong data-xp-short>0</strong><span>Total XP</span></div>
+            <div class="stat-tile"><svg aria-hidden="true"><use href="#i-logo"/></svg><strong data-reps-total>0</strong><span>Reps</span></div>
+          </div>
+
+          <div class="section-head"><h3>Start a workout</h3></div>
+          <div class="program-grid">
+            <button class="program-card" type="button" data-goto-exercise="squat">
+              <svg class="f-icon" aria-hidden="true"><use href="#i-logo"/></svg>
+              <span class="pc-copy"><strong>Squat</strong><small>Track your lower body</small></span>
+              <span class="f-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
+            </button>
+            <button class="program-card" type="button" data-goto-exercise="push-up">
+              <svg class="f-icon" aria-hidden="true"><use href="#i-logo"/></svg>
+              <span class="pc-copy"><strong>Push-up</strong><small>Track your upper body</small></span>
+              <span class="f-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
+            </button>
+          </div>
+
+          <button class="progress-row" type="button" data-view="rank">
+            <svg class="pr-icon" aria-hidden="true"><use href="#i-bars"/></svg>
+            <span class="pr-title">Your Progress</span>
+            <span class="pr-value"><strong data-week-xp>+0 XP</strong><small>This Week</small></span>
+            <svg class="pr-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+          </button>
+        </div>
+
+        <!-- PROGRAMS (workout) -->
+        <div class="view" id="view-programs" data-view-name="programs" hidden>
+          <div class="view-head"><h2 class="view-title">Programs</h2></div>
+
+          <section class="workout-layout" aria-label="Workout controls">
+            <div class="card controls">
+              <div class="card-heading"><h3>Choose your move</h3></div>
+
+              <div class="exercise-options">
+                <button class="exercise-option selected" data-exercise="squat" type="button">
+                  <span class="exercise-icon" aria-hidden="true"><svg><use href="#i-logo"/></svg></span>
+                  <span class="exercise-copy">
+                    <strong>Squat</strong>
+                    <small>Track your lower body</small>
+                  </span>
+                  <span class="selection-mark" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
+                </button>
+                <button class="exercise-option" data-exercise="push-up" type="button">
+                  <span class="exercise-icon" aria-hidden="true"><svg><use href="#i-logo"/></svg></span>
+                  <span class="exercise-copy">
+                    <strong>Push-up</strong>
+                    <small>Track your upper body</small>
+                  </span>
+                  <span class="selection-mark" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
+                </button>
+              </div>
+
+              <label class="mqtt-option">
+                <input id="mqtt-toggle" type="checkbox" checked>
+                <span>Publish rep counts to MQTT</span>
+              </label>
+
+              <div class="button-row">
+                <button id="start-button" class="button button-primary" type="button">
+                  Start workout <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+                </button>
+                <button id="stop-button" class="button button-secondary" type="button" disabled>
+                  Finish
+                </button>
+              </div>
+              <p id="status" class="status" role="status" aria-live="polite">
+                Choose an exercise and start when ready.
+              </p>
+            </div>
+
+            <div class="card workout-panel">
+              <div class="workout-heading">
+                <h3 id="active-exercise">Squat session</h3>
+                <span id="live-indicator" class="live-indicator"><span class="dot"></span> READY</span>
+              </div>
+
+              <div class="camera-frame">
+                <img id="processed-frame" alt="Live camera view with pose tracking" hidden>
+                <div id="camera-placeholder" class="camera-placeholder">
+                  <span class="camera-symbol" aria-hidden="true"><svg><use href="#i-logo"/></svg></span>
+                  <strong>Your camera view will appear here</strong>
+                  <span>Use a side view and keep your body in frame.</span>
+                </div>
+              </div>
+
+              <div class="stats">
+                <div class="stat">
+                  <span class="stat-label">Reps</span>
+                  <strong id="rep-count">0</strong>
+                </div>
+                <div class="stat">
+                  <span class="stat-label">Session XP</span>
+                  <strong><span id="xp-count">0</span><small> XP</small></strong>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- RANK -->
+        <div class="view" id="view-rank" data-view-name="rank" hidden>
+          <div class="rank-head">
+            <svg class="rank-trophy" aria-hidden="true"><use href="#i-trophy"/></svg>
+            <div>
+              <h2 class="view-title">Your Rank</h2>
+              <p class="muted-line">Keep pushing! You’re doing great.</p>
+            </div>
+          </div>
+
+          <div class="rank-layout">
+            <div class="rank-left">
+              <div class="card rank-card" data-tier-card>
+                <svg class="medal" aria-hidden="true"><use href="#i-medal"/></svg>
+                <div class="rank-info">
+                  <p class="tier-name"><span data-tier-name>Bronze</span> Rank</p>
+                  <p class="rank-num" data-rank-num>#–</p>
+                  <p class="rank-xp"><span data-xp-full>0</span> XP</p>
+                </div>
+                <div class="rank-progress">
+                  <div class="bar"><div class="bar-fill" data-tier-bar style="width:0%"></div></div>
+                  <p class="bar-caption" data-tier-caption></p>
+                </div>
+              </div>
+
+              <div class="progress-row static">
+                <svg class="pr-icon" aria-hidden="true"><use href="#i-bars"/></svg>
+                <span class="pr-title">Your Progress</span>
+                <span class="pr-value"><strong data-week-xp>+0 XP</strong><small>This Week</small></span>
+              </div>
+            </div>
+
+            <section class="card leaderboard-panel" aria-labelledby="leaderboard-title">
+              <div class="card-heading">
+                <h3 id="leaderboard-title">Ranking Leaderboard</h3>
+                <span class="leaderboard-note">Ranked by total XP</span>
+              </div>
+              <ol id="leaderboard-list" class="leaderboard-list"></ol>
+            </section>
+          </div>
+        </div>
+
+        <!-- PROFILE -->
+        <div class="view" id="view-profile" data-view-name="profile" hidden>
+          <div class="view-head"><h2 class="view-title">Profile</h2></div>
+
+          <div class="profile-layout">
+            <div class="profile-left">
+              <div class="profile-id">
+                <div class="avatar-ring"><span class="avatar-lg" data-avatar-initial>A</span></div>
+                <h3 id="account-name" class="profile-name">Athlete</h3>
+                <p class="rank-pill" data-tier-card><svg aria-hidden="true"><use href="#i-medal"/></svg><span><span data-tier-name>Bronze</span> Rank</span></p>
+              </div>
+
+              <div class="stat-trio">
+                <div class="stat-tile"><svg aria-hidden="true"><use href="#i-trophy"/></svg><strong data-rank-short>–</strong><span>Rank</span></div>
+                <div class="stat-tile"><svg aria-hidden="true"><use href="#i-flame"/></svg><strong><span id="total-xp">0</span></strong><span>Total XP</span></div>
+                <div class="stat-tile"><svg aria-hidden="true"><use href="#i-logo"/></svg><strong data-reps-total>0</strong><span>Reps</span></div>
+              </div>
+            </div>
+
+            <div class="profile-right">
+              <div class="section-head"><h3>My Stats</h3><span class="leaderboard-note">This week</span></div>
+              <div class="chart-card">
+                <span class="chart-badge" data-week-xp>+0 XP</span>
+                <svg id="week-chart" class="week-chart" viewBox="0 0 320 130" preserveAspectRatio="xMidYMid meet" aria-label="XP earned each day this week" role="img"></svg>
+                <div class="chart-days"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+              </div>
+
+              <div class="card menu-list">
+                <button class="menu-item" type="button" data-view="programs"><svg aria-hidden="true"><use href="#i-logo"/></svg><span>My Workouts</span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+                <button class="menu-item" type="button" data-view="rank"><svg aria-hidden="true"><use href="#i-bars"/></svg><span>My Progress</span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+                <button id="logout-button" class="menu-item" type="button"><svg aria-hidden="true"><use href="#i-logout"/></svg><span>Log Out</span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <strong>GYM</strong>
+        <span>Stronger</span><i></i><span>Healthier</span><i></i><span>Happier</span>
+      </footer>
+    </main>
+
+    <!-- ============ MOBILE TAB BAR ============ -->
+    <nav class="tabbar" aria-label="Primary">
+      <button type="button" class="tab active" data-view="home"><svg aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+      <button type="button" class="tab" data-view="programs"><svg aria-hidden="true"><use href="#i-programs"/></svg><span>Programs</span></button>
+      <button type="button" class="tab" data-view="rank"><svg aria-hidden="true"><use href="#i-trophy"/></svg><span>Rank</span></button>
+      <button type="button" class="tab" data-view="profile"><svg aria-hidden="true"><use href="#i-user"/></svg><span>Profile</span></button>
+    </nav>
+
+    <!-- ============ AUTH DIALOG ============ -->
+    <div id="auth-panel" class="auth-overlay" aria-label="Account" hidden>
+      <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <button class="auth-close" type="button" id="auth-close" aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+        <div class="auth-brand"><svg aria-hidden="true"><use href="#i-logo"/></svg><span>GYM</span></div>
+        <div class="auth-heading">
+          <h2 id="auth-title">Sign in</h2>
+        </div>
+        <form id="auth-form">
+          <label class="form-field">
+            <span>Username</span>
+            <input id="username" name="username" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" title="Use 3–24 letters, numbers, or underscores." required autocomplete="username" placeholder="your_username">
+          </label>
+          <label class="form-field">
+            <span>Password</span>
+            <input id="password" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters">
+          </label>
+          <label id="confirm-password-row" class="form-field" hidden>
+            <span>Confirm password</span>
+            <input id="confirm-password" name="confirm-password" type="password" minlength="8" autocomplete="new-password" placeholder="Repeat your password">
+          </label>
+          <button id="auth-submit" class="btn-primary auth-submit" type="submit">
+            Sign in
+          </button>
+          <p id="auth-status" class="status" role="status" aria-live="polite"></p>
+        </form>
+        <button id="auth-mode-toggle" class="text-button" type="button">
+          Need an account? Register
+        </button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <video id="camera-source" autoplay playsinline muted></video>
+    <canvas id="frame-canvas" hidden></canvas>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

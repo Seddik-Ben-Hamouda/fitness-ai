@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101110">
+    <meta name="description" content="An interactive guide to Fitness AI: camera-based rep counting with YOLO pose estimation, FastAPI, Supabase, and MQTT.">
+    <title>Fitness AI — Project Guide</title>
+    <link rel="stylesheet" href="guide.css">
+    <script src="guide.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Fitness AI guide home">
+        <span class="brand-mark" aria-hidden="true">F<span>.</span></span>
+        <span>FITNESS <b>AI</b><small>PROJECT GUIDE</small></span>
+      </a>
+      <div class="topbar-right">
+        <span class="status-pill"><span></span> LOCAL BACKEND · CLOUD SERVICES</span>
+        <a class="top-link" href="../README.md">Back to README <span aria-hidden="true">↗</span></a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="side-nav">
+          <span class="menu-icon" aria-hidden="true">☰</span>
+          <span class="visually-hidden">Toggle guide navigation</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout" id="top">
+      <aside class="sidebar">
+        <p class="side-label">THE GUIDE</p>
+        <nav id="side-nav" aria-label="Guide sections">
+          <a class="nav-link active" href="#overview"><span>01</span> The idea</a>
+          <a class="nav-link" href="#architecture"><span>02</span> Architecture</a>
+          <a class="nav-link" href="#workflow"><span>03</span> How it works</a>
+          <a class="nav-link" href="#components"><span>04</span> The components</a>
+          <a class="nav-link" href="#mqtt"><span>05</span> MQTT &amp; data</a>
+          <a class="nav-link" href="#run"><span>06</span> Run the project</a>
+          <a class="nav-link" href="#structure"><span>07</span> Project map</a>
+        </nav>
+        <div class="sidebar-note">
+          <span class="note-icon" aria-hidden="true">↗</span>
+          <p>Best results come from a side-on view with the exercise joints visible.</p>
+        </div>
+      </aside>
+
+      <main id="main">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> COMPUTER VISION · MOVEMENT · FEEDBACK</p>
+            <h1 id="hero-title">A camera sees<br>more than a <span>rep.</span></h1>
+            <p class="hero-lede">Fitness AI follows body landmarks, measures movement, and turns completed squats and push-ups into live counts.</p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#architecture">Explore the system <span aria-hidden="true">↓</span></a>
+              <a class="button button-quiet" href="#run">Run the backend <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="hero-facts" aria-label="Project highlights">
+              <div><strong>02</strong><span>EXERCISES</span></div>
+              <div><strong>01</strong><span>LIVE CAMERA</span></div>
+              <div><strong>∞</strong><span>WAYS TO IMPROVE</span></div>
+            </div>
+          </div>
+          <div class="hero-visual" aria-label="Illustration of a person exercising and a pose-tracking skeleton">
+            <div class="visual-orbit orbit-one"></div>
+            <div class="visual-orbit orbit-two"></div>
+            <div class="visual-tag tag-top"><span class="live-dot"></span> POSE TRACKING</div>
+            <div class="visual-tag tag-bottom">FRAME <b>0042</b></div>
+            <svg class="pose-art" viewBox="0 0 360 390" role="img" aria-label="Stylized pose skeleton illustration">
+              <defs>
+                <linearGradient id="limb" x1="0" x2="1" y1="0" y2="1">
+                  <stop offset="0" stop-color="#c5ff5c"/>
+                  <stop offset="1" stop-color="#81d6a5"/>
+                </linearGradient>
+              </defs>
+              <circle cx="181" cy="58" r="25" fill="#252922" stroke="#c5ff5c" stroke-width="2"/>
+              <path class="skeleton-line" d="M181 84 L175 157 L145 198 L102 210 M175 157 L213 195 L255 184 M175 157 L145 225 L128 300 L104 352 M145 225 L200 263 L229 318 L267 348"/>
+              <path class="skeleton-line dim-line" d="M145 198 L114 172 L86 164 M213 195 L244 222 L274 226"/>
+              <g class="joint"><circle cx="181" cy="84" r="7"/><circle cx="175" cy="157" r="8"/><circle cx="145" cy="198" r="7"/><circle cx="213" cy="195" r="7"/><circle cx="145" cy="225" r="8"/><circle cx="200" cy="263" r="7"/><circle cx="128" cy="300" r="7"/><circle cx="229" cy="318" r="7"/><circle cx="104" cy="352" r="6"/><circle cx="267" cy="348" r="6"/></g>
+              <circle class="focus-ring" cx="145" cy="225" r="19"/>
+              <path class="angle-mark" d="M145 225 L166 218 A23 23 0 0 1 159 243 Z"/>
+            </svg>
+            <div class="angle-label"><span>KNEE ANGLE</span><strong>108°</strong><i>IN MOTION</i></div>
+            <div class="visual-caption">LANDMARKS → ANGLES → REPS</div>
+          </div>
+          <div class="hero-bottom">
+            <span>SCROLL TO TRACE THE SIGNAL</span>
+            <span class="scroll-line" aria-hidden="true"></span>
+            <span>01 — 07</span>
+          </div>
+        </section>
+
+        <section class="content-section intro-section" id="overview">
+          <div class="section-heading">
+            <p class="eyebrow"><span class="section-index">01</span> THE IDEA</p>
+            <h2>Not just a video.<br><span>A movement signal.</span></h2>
+          </div>
+          <div class="intro-body">
+            <p class="lead">The project turns ordinary camera frames into a simple workout interaction: detect a person, follow key body points, measure a joint angle, and count only a complete movement.</p>
+            <p>Choose squats or push-ups in the web app. During a workout, it shows the processed camera view, repetition count, and a short movement prompt. Finish the session to save XP and update the leaderboard.</p>
+            <div class="disclaimer"><span aria-hidden="true">!</span><p><strong>A prototype, not a coach.</strong> It provides movement feedback for learning and experimentation; it cannot judge every aspect of form or confirm an exercise is safe.</p></div>
+          </div>
+        </section>
+
+        <section class="content-section architecture-section" id="architecture">
+          <div class="section-heading">
+            <p class="eyebrow"><span class="section-index">02</span> ARCHITECTURE</p>
+            <h2>One camera.<br><span>A connected pipeline.</span></h2>
+            <p class="section-summary">The browser captures and displays. The local backend analyzes. Data services save progress or relay rep updates.</p>
+          </div>
+
+          <div class="architecture-board">
+            <div class="board-topline"><span>LIVE WORKOUT PATH</span><span class="board-live"><i></i> ACTIVE SESSION</span></div>
+            <div class="pipeline">
+              <article class="system-card browser-card">
+                <div class="card-icon" aria-hidden="true">▣</div>
+                <p class="card-kicker">01 / CLIENT</p>
+                <h3>Browser</h3>
+                <p>HTML · CSS · JavaScript</p>
+                <ul><li>Requests camera access</li><li>Sends JPEG frames by WebSocket</li><li>Displays feedback and counts</li></ul>
+              </article>
+              <div class="connector"><span>JPEG<br>frames</span><b aria-hidden="true">→</b></div>
+              <article class="system-card backend-card">
+                <div class="card-icon" aria-hidden="true">⌘</div>
+                <p class="card-kicker">02 / LOCAL SERVER</p>
+                <h3>FastAPI</h3>
+                <p>HTTP API · WebSocket</p>
+                <ul><li>Authenticates the session</li><li>Runs one live workout</li><li>Coordinates model + services</li></ul>
+              </article>
+              <div class="connector"><span>Frames<br>to inference</span><b aria-hidden="true">→</b></div>
+              <article class="system-card vision-card">
+                <div class="card-icon" aria-hidden="true">⌗</div>
+                <p class="card-kicker">03 / COMPUTER VISION</p>
+                <h3>YOLO Pose</h3>
+                <p><code>yolo26m-pose.pt</code></p>
+                <ul><li>Finds a person in the frame</li><li>Estimates body keypoints</li><li>Feeds landmarks to rep logic</li></ul>
+              </article>
+            </div>
+            <div class="pipeline-return"><span>Annotated frame + count + status</span><b aria-hidden="true">←</b><span>Back to browser</span></div>
+            <div class="service-connect"><span class="service-stem"></span><span class="service-label">BACKEND OUTPUTS</span></div>
+            <div class="services-row">
+              <article class="service-card">
+                <div class="service-icon supabase-icon" aria-hidden="true">S</div>
+                <div><p class="card-kicker">PERSISTENCE</p><h3>Supabase</h3><p>Accounts, hashed passwords, sessions, and total XP.</p></div>
+                <span class="service-tag">ON FINISH</span>
+              </article>
+              <article class="service-card">
+                <div class="service-icon mqtt-icon" aria-hidden="true">⇢</div>
+                <div><p class="card-kicker">MESSAGING</p><h3>MQTT broker</h3><p>Exercise topic receives a rep-count update when a rep completes.</p></div>
+                <span class="service-tag">OPTIONAL</span>
+              </article>
+            </div>
+            <div class="architecture-foot"><span>PROCESSING</span><p>Pose estimation and repetition logic run in the Python backend. Camera frames are not the MQTT payload; MQTT carries count metadata.</p></div>
+          </div>
+        </section>
+
+        <section class="content-section workflow-section" id="workflow">
+          <div class="section-heading">
+            <p class="eyebrow"><span class="section-index">03</span> HOW IT WORKS</p>
+            <h2>Follow one frame<br><span>all the way through.</span></h2>
+          </div>
+          <div class="workflow-list">
+            <article class="workflow-step">
+              <div class="step-number">01</div><div class="step-track"><i></i></div>
+              <div class="step-content"><p class="card-kicker">CAPTURE</p><h3>The browser asks for camera access</h3><p>After you start a workout, the page captures video locally. It scales frames to at most 640 pixels wide, encodes them as JPEG, and sends them to the backend over the workout WebSocket.</p><span class="step-chip">Browser → local FastAPI</span></div>
+              <div class="step-aside"><span>INPUT</span><strong>JPEG</strong><small>camera frame</small></div>
+            </article>
+            <article class="workflow-step">
+              <div class="step-number">02</div><div class="step-track"><i></i></div>
+              <div class="step-content"><p class="card-kicker">ESTIMATE</p><h3>YOLO finds the visible body pose</h3><p>The model returns human keypoints. The backend selects the largest detected person and checks that the exercise’s required joints are visible with enough confidence.</p><span class="step-chip">Pose model: yolo26m-pose.pt</span></div>
+              <div class="step-aside"><span>OUTPUT</span><strong>17</strong><small>pose keypoints</small></div>
+            </article>
+            <article class="workflow-step">
+              <div class="step-number">03</div><div class="step-track"><i></i></div>
+              <div class="step-content"><p class="card-kicker">MEASURE</p><h3>Joint angles become movement stages</h3><p>Squats use hip–knee–ankle geometry; push-ups use shoulder–elbow–wrist geometry. A short rolling median smooths angle changes before the counter state machine evaluates the movement.</p><span class="step-chip">Squat: knee angle · Push-up: elbow angle</span></div>
+              <div class="step-aside"><span>SMOOTHING</span><strong>5</strong><small>recent angles</small></div>
+            </article>
+            <article class="workflow-step">
+              <div class="step-number">04</div><div class="step-track"><i></i></div>
+              <div class="step-content"><p class="card-kicker">COUNT + FEEDBACK</p><h3>Only a completed range counts</h3><p>The counter tracks the movement through stages. A squat must lower to the configured depth and stand back up; a push-up must lower and return to the top. Partial movements do not count.</p><span class="step-chip">Annotated frame + rep count + prompt</span></div>
+              <div class="step-aside"><span>REP</span><strong>+1</strong><small>complete movement</small></div>
+            </article>
+            <article class="workflow-step">
+              <div class="step-number">05</div><div class="step-track"><i></i></div>
+              <div class="step-content"><p class="card-kicker">SAVE + SHARE</p><h3>Finish the workout to save progress</h3><p>The backend awards 1 XP per counted rep and updates the account total in Supabase. If MQTT is enabled, each newly completed rep also publishes the current count to its exercise topic.</p><span class="step-chip">Supabase: session XP · MQTT: rep event</span></div>
+              <div class="step-aside"><span>REWARD</span><strong>XP</strong><small>saved at finish</small></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="content-section components-section" id="components">
+          <div class="section-heading">
+            <p class="eyebrow"><span class="section-index">04</span> THE COMPONENTS</p>
+            <h2>What each piece<br><span>is responsible for.</span></h2>
+          </div>
+          <div class="component-grid">
+            <article class="component-card component-featured"><span class="component-number">01</span><div class="component-icon">◉</div><p class="card-kicker">THE INTERFACE</p><h3>Camera + frontend</h3><p>The browser app handles sign-in screens, exercise choice, camera permission, the live WebSocket, rep display, workout controls, XP, and leaderboard UI.</p><span class="component-file">web/index.html · web/app.js · web/styles.css</span></article>
+            <article class="component-card"><span class="component-number">02</span><div class="component-icon">⌘</div><p class="card-kicker">THE COORDINATOR</p><h3>FastAPI backend</h3><p>Serves the web app and HTTP APIs, validates user sessions, manages the live workout WebSocket, calls the pose model, and coordinates saving and publishing.</p><span class="component-file">backend/app.py</span></article>
+            <article class="component-card"><span class="component-number">03</span><div class="component-icon">⌗</div><p class="card-kicker">THE VISION MODEL</p><h3>YOLO pose</h3><p>Estimates body landmarks; it does not itself decide whether a rep is complete. A local pose-weight file is loaded by the backend.</p><span class="component-file">yolo26m-pose.pt</span></article>
+            <article class="component-card"><span class="component-number">04</span><div class="component-icon">∠</div><p class="card-kicker">THE REP LOGIC</p><h3>Exercise counters</h3><p>Separate state machines measure knee or elbow angles, smooth short-term noise, show prompts, and increment only after the required movement stages.</p><span class="component-file">scripts/squat_counter.py · pushup_counter.py</span></article>
+            <article class="component-card"><span class="component-number">05</span><div class="component-icon">▤</div><p class="card-kicker">THE DATABASE</p><h3>Supabase</h3><p>Stores app accounts and sessions in private tables and holds each account’s total XP. The backend talks to Supabase through its REST API.</p><span class="component-file">backend/supabase_schema.sql</span></article>
+            <article class="component-card"><span class="component-number">06</span><div class="component-icon">⇢</div><p class="card-kicker">THE EVENT PIPE</p><h3>MQTT + EMQX</h3><p>An optional secure broker connection publishes the current repetition count on a topic for the selected exercise. It is not needed for rep counting itself.</p><span class="component-file">scripts/mqtt_publisher.py</span></article>
+          </div>
+        </section>
+
+        <section class="content-section mqtt-section" id="mqtt">
+          <div class="section-heading">
+            <p class="eyebrow"><span class="section-index">05</span> MQTT &amp; DATA</p>
+            <h2>Small messages.<br><span>Separate concerns.</span></h2>
+            <p class="section-summary">MQTT is a publish/subscribe channel for repetition updates. It does not carry the camera feed or replace the app database.</p>
+          </div>
+          <div class="mqtt-layout">
+            <div class="mqtt-explainer">
+              <div class="broker-visual"><span class="broker-node">FITNESS AI</span><span class="broker-line"></span><span class="broker-box">MQTT<br><small>EMQX broker</small></span><span class="broker-line"></span><span class="broker-node">SUBSCRIBER</span></div>
+              <div class="topic-list">
+                <div><span>Squat topic</span><code>fitness/squat/reps</code></div>
+                <div><span>Push-up topic</span><code>fitness/push-up/reps</code></div>
+              </div>
+            </div>
+            <div class="mqtt-payload">
+              <div class="code-topline"><span>EXAMPLE MESSAGE</span><span class="code-language">JSON</span></div>
+              <pre><code>{
+  "exercise": "squat",
+  "repetitions": 8,
+  "timestamp": "2026-01-01T12:00:00+00:00"
+}</code></pre>
+              <p>Published with QoS 1 over TLS on port 8883, using broker credentials and a CA certificate from local configuration.</p>
+              <div class="mqtt-toggle-note"><span class="toggle-visual" aria-hidden="true"><i></i></span><p><strong>Website:</strong> MQTT is enabled by default and can be toggled off before starting a workout. <strong>Standalone counters:</strong> pass <code>--mqtt</code> to enable it.</p></div>
+            </div>
+          </div>
+          <div class="data-boundary"><span>DATA BOUNDARY</span><p>Camera frames travel to the local backend for inference. Supabase stores account/session data and XP. MQTT publishes exercise name, current count, and timestamp. Keep all service credentials in the project’s private <code>.env</code> file—never in frontend code or public commits.</p></div>
+        </section>
+
+        <section class="content-section run-section" id="run">
+          <div class="section-heading">
+            <p class="eyebrow"><span class="section-index">06</span> RUN THE PROJECT</p>
+            <h2>Start locally.<br><span>Move in real time.</span></h2>
+            <p class="section-summary">If the environment and services are already configured, start the backend from the repository root.</p>
+          </div>
+          <div class="run-panel">
+            <div class="run-main">
+              <div class="run-heading"><span class="run-icon">▶</span><div><p class="card-kicker">QUICK START</p><h3>Run the web app</h3></div></div>
+              <div class="command-block"><code>python -m backend.app</code><button class="copy-button" type="button" data-copy="python -m backend.app">Copy</button></div>
+              <p>Open <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>, sign in, allow camera access, choose an exercise, then start. Keep the terminal open while you use the app.</p>
+              <p class="copy-status" aria-live="polite"></p>
+            </div>
+            <div class="run-requirements">
+              <p class="card-kicker">THE APP EXPECTS</p>
+              <ul><li>Python environment with <code>requirements-pose.txt</code> installed</li><li><code>yolo26m-pose.pt</code> in the project root</li><li>Supabase URL and service-role key in the root <code>.env</code></li><li>Supabase tables created from <code>backend/supabase_schema.sql</code></li><li>MQTT credentials + CA certificate when MQTT is enabled</li></ul>
+              <p class="security-note">Keep the service-role key private. Never copy it into the browser or documentation.</p>
+            </div>
+          </div>
+
+          <details class="setup-details">
+            <summary>Setting up a fresh Windows environment</summary>
+            <div class="details-body">
+              <p>The repository is set up for Python 3.10. Run these commands from its root folder:</p>
+              <div class="command-block"><code>python -m venv venv-pose
+venv-pose\Scripts\activate
+python -m pip install --upgrade pip
+pip install -r requirements-pose.txt</code><button class="copy-button" type="button" data-copy="python -m venv venv-pose&#10;venv-pose\Scripts\activate&#10;python -m pip install --upgrade pip&#10;pip install -r requirements-pose.txt">Copy</button></div>
+              <p class="copy-status" aria-live="polite"></p>
+              <p>For a fresh Supabase setup, create a project, run <code>backend/supabase_schema.sql</code> in its SQL Editor, then set <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> in the root <code>.env</code>. Preserve the MQTT settings already used by your setup. The app uses username/password accounts rather than Supabase Auth.</p>
+              <p>NVIDIA CUDA acceleration is optional. The backend automatically selects CUDA when available and otherwise runs on CPU.</p>
+            </div>
+          </details>
+
+          <div class="cli-panel">
+            <div><p class="card-kicker">ALSO INCLUDED</p><h3>Standalone camera or video counters</h3><p>These run outside the website. Use a webcam or replace <code>camera</code> with a supported video file path.</p></div>
+            <div class="cli-commands"><code>python scripts\squat_counter.py --source camera</code><code>python scripts\pushup_counter.py --source camera</code><code>python scripts\squat_counter.py --source "C:\Videos\my-squats.mp4"</code></div>
+          </div>
+        </section>
+
+        <section class="content-section structure-section" id="structure">
+          <div class="section-heading">
+            <p class="eyebrow"><span class="section-index">07</span> PROJECT MAP</p>
+            <h2>Where the pieces<br><span>live in the repo.</span></h2>
+          </div>
+          <div class="file-map">
+            <div class="file-map-row"><code>backend/app.py</code><span>Web server, auth endpoints, workout WebSocket, XP + leaderboard</span></div>
+            <div class="file-map-row"><code>backend/supabase_schema.sql</code><span>Private account and session tables</span></div>
+            <div class="file-map-row"><code>web/</code><span>Browser UI: HTML, CSS, JavaScript</span></div>
+            <div class="file-map-row"><code>scripts/squat_counter.py</code><span>Squat keypoints, knee angle, and rep state machine</span></div>
+            <div class="file-map-row"><code>scripts/pushup_counter.py</code><span>Push-up keypoints, elbow angle, and rep state machine</span></div>
+            <div class="file-map-row"><code>scripts/mqtt_publisher.py</code><span>Secure MQTT connection and rep-count messages</span></div>
+            <div class="file-map-row"><code>yolo26m-pose.pt</code><span>Pose-estimation weights used by the app and counters</span></div>
+            <div class="file-map-row"><code>dataset/</code><span>Exercise video examples for project experiments</span></div>
+            <div class="file-map-row"><code>scripts/train_exercise_classifier.py</code><span>Separate squat-vs-push-up classifier experiment</span></div>
+          </div>
+          <div class="closing-note"><span class="closing-mark">F.</span><p><strong>Movement in. Feedback out.</strong><br>That’s Fitness AI—from camera frames to a counted rep.</p><a href="#top">Back to top ↑</a></div>
+        </section>
+
+        <footer class="footer"><span>FITNESS AI · PROJECT DOCUMENTATION</span><span>COMPUTER VISION FOR A LEARNING PROTOTYPE</span></footer>
+      </main>
+    </div>
+  </body>
+</html>
