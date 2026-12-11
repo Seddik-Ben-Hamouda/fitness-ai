@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-11T18:13:37.466Z" agent="Copilot" version="24.7.17" type="device">
+  <diagram id="fitness-ai-implemented" name="Implemented Architecture">
+    <mxGraphModel dx="1800" dy="1160" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1160" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="FITNESS AI — IMPLEMENTED SYSTEM ARCHITECTURE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#173F68;strokeColor=#173F68;fontColor=#FFFFFF;fontSize=23;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="20" width="1740" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="Browser workout app · local FastAPI + YOLO inference · Supabase persistence · optional MQTT events" style="text;html=1;strokeColor=none;fillColor=none;fontColor=#475569;fontSize=14;align=center;" vertex="1" parent="1">
+          <mxGeometry x="30" y="73" width="1740" height="28" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="web_band" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FBF4;fillOpacity=55;strokeColor=#26985A;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="20" y="110" width="1760" height="510" as="geometry"/>
+        </mxCell>
+        <mxCell id="web_label" value="WEB APP WORKOUT — IMPLEMENTED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16804A;strokeColor=#16804A;fontColor=#FFFFFF;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="122" width="360" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="browser" value="&lt;b&gt;Browser / Web UI&lt;/b&gt;&lt;br&gt;&lt;br&gt;HTML · CSS · JavaScript&lt;br&gt;Served by FastAPI&lt;br&gt;&lt;br&gt;Gets webcam access; sends JPEG frames (max 640 px wide) over WebSocket.&lt;br&gt;Displays processed frames, rep count, and prompts." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#26985A;strokeWidth=2;fontColor=#173B2A;fontSize=13;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="55" y="220" width="270" height="205" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="&lt;b&gt;FastAPI Backend&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Local:&lt;/b&gt; 127.0.0.1:8000&lt;br&gt;&lt;b&gt;HTTP:&lt;/b&gt; auth, session, leaderboard&lt;br&gt;&lt;b&gt;WebSocket:&lt;/b&gt; live workout frames / results&lt;br&gt;&lt;br&gt;Authenticates the user, coordinates inference and services. One live workout at a time." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#26985A;strokeWidth=2;fontColor=#173B2A;fontSize=13;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="395" y="205" width="320" height="230" as="geometry"/>
+        </mxCell>
+        <mxCell id="vision" value="&lt;b&gt;YOLO Pose + Rep Logic&lt;/b&gt;&lt;br&gt;&lt;br&gt;Weights: &lt;font face=&quot;Courier New&quot;&gt;yolo26m-pose.pt&lt;/font&gt;&lt;br&gt;OpenCV decodes / annotates frames; YOLO estimates 17 pose keypoints.&lt;br&gt;&lt;br&gt;Largest person; keypoint confidence ≥ 0.35; 5-angle median smoothing.&lt;br&gt;&lt;b&gt;Squat:&lt;/b&gt; knee angle ≤ 110° then ≥ 155°&lt;br&gt;&lt;b&gt;Push-up:&lt;/b&gt; elbow angle ≤ 100° then ≥ 155°&lt;br&gt;Only a complete movement increments the counter." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#26985A;strokeWidth=2;fontColor=#173B2A;fontSize=12;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="785" y="185" width="400" height="270" as="geometry"/>
+        </mxCell>
+        <mxCell id="supabase" value="&lt;b&gt;Supabase&lt;/b&gt;&lt;br&gt;&lt;br&gt;Backend uses Supabase REST API.&lt;br&gt;&lt;br&gt;&lt;b&gt;fitness_accounts&lt;/b&gt;&lt;br&gt;username, password hash, total_xp&lt;br&gt;&lt;b&gt;fitness_sessions&lt;/b&gt;&lt;br&gt;hashed session token, expiry&lt;br&gt;&lt;br&gt;Workout finish: +1 XP per rep; update total_xp." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#477DB3;strokeWidth=2;fontColor=#173F68;fontSize=12;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="480" y="480" width="330" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="mqtt_publisher" value="&lt;b&gt;MQTT Publisher&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font face=&quot;Courier New&quot;&gt;scripts/mqtt_publisher.py&lt;/font&gt;&lt;br&gt;Optional in web app (toggle on by default). Publishes on each newly completed rep." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C57B36;strokeWidth=2;fontColor=#6D3B13;fontSize=12;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="900" y="480" width="290" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="broker" value="&lt;b&gt;EMQX MQTT Broker&lt;/b&gt;&lt;br&gt;&lt;br&gt;TLS · port 8883 · QoS 1&lt;br&gt;&lt;br&gt;&lt;font face=&quot;Courier New&quot;&gt;fitness/squat/reps&lt;br&gt;fitness/push-up/reps&lt;/font&gt;&lt;br&gt;JSON: exercise, repetitions, UTC timestamp&lt;br&gt;&lt;br&gt;No MQTT subscriber is implemented in this app." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C57B36;strokeWidth=2;fontColor=#6D3B13;fontSize=12;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="465" width="355" height="135" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_browser_api" value="HTTP + WebSocket&lt;br&gt;camera frames → backend" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=block;startFill=1;endArrow=block;endFill=1;strokeColor=#198754;strokeWidth=2;fontSize=10;fontColor=#174A32;exitX=1;exitY=0.4;entryX=0;entryY=0.4;" edge="1" parent="1" source="browser" target="api">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_api_vision" value="Decode frame · infer&lt;br&gt;return annotated frame + status" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=block;startFill=1;endArrow=block;endFill=1;strokeColor=#198754;strokeWidth=2;fontSize=10;fontColor=#174A32;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="api" target="vision">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_api_supabase" value="Supabase REST&lt;br&gt;accounts / sessions / XP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#477DB3;strokeWidth=2;fontSize=10;fontColor=#173F68;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="api" target="supabase">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_vision_mqtt" value="Completed rep count" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#C57B36;strokeWidth=2;fontSize=10;fontColor=#6D3B13;exitX=0.55;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="vision" target="mqtt_publisher">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_mqtt_broker" value="TLS publish" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#C57B36;strokeWidth=2;fontSize=10;fontColor=#6D3B13;" edge="1" parent="1" source="mqtt_publisher" target="broker">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="web_note" value="&lt;b&gt;Data boundary:&lt;/b&gt; Camera frames go from the browser to the local backend for inference and are returned as processed frames. Supabase stores account/session data and total XP; MQTT sends count metadata, not video. Keep the Supabase service-role key and MQTT credentials out of the frontend." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DDF7E8;strokeColor=#74C99A;fontColor=#174A32;fontSize=12;align=left;verticalAlign=middle;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="45" y="445" width="350" height="150" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="cli_band" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;fillOpacity=55;strokeColor=#477DB3;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="20" y="635" width="1760" height="195" as="geometry"/>
+        </mxCell>
+        <mxCell id="cli_label" value="STANDALONE COUNTERS — IMPLEMENTED, SEPARATE FROM THE WEB APP" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#315E91;strokeColor=#315E91;fontColor=#FFFFFF;fontSize=14;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="647" width="560" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="cli_input" value="&lt;b&gt;OpenCV Input&lt;/b&gt;&lt;br&gt;&lt;br&gt;Webcam OR saved video&lt;br&gt;Selected with &lt;font face=&quot;Courier New&quot;&gt;--source&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#477DB3;strokeWidth=2;fontColor=#173F68;fontSize=13;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="70" y="700" width="260" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="cli_scripts" value="&lt;b&gt;Python Counter Scripts&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font face=&quot;Courier New&quot;&gt;scripts/squat_counter.py&lt;br&gt;scripts/pushup_counter.py&lt;/font&gt;&lt;br&gt;&lt;br&gt;YOLO pose model + same exercise angle/state-machine logic.&lt;br&gt;Optional MQTT via &lt;font face=&quot;Courier New&quot;&gt;--mqtt&lt;/font&gt;." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#477DB3;strokeWidth=2;fontColor=#173F68;fontSize=12;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="505" y="690" width="380" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="cli_display" value="&lt;b&gt;OpenCV Window&lt;/b&gt;&lt;br&gt;&lt;br&gt;Pose overlay, rep count, angle, and prompt&lt;br&gt;Q / Esc to quit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#477DB3;strokeWidth=2;fontColor=#173F68;fontSize=13;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="700" width="300" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="cli_note" value="Standalone scripts do not use FastAPI or Supabase. They process the selected camera/video directly and display results in a desktop window." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCEBFA;strokeColor=#86B7E8;fontColor=#173F68;fontSize=12;align=center;verticalAlign=middle;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="1410" y="700" width="330" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_cli_input" value="frames" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#477DB3;strokeWidth=2;fontSize=10;fontColor=#173F68;" edge="1" parent="1" source="cli_input" target="cli_scripts">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_cli_display" value="annotated frames + count" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#477DB3;strokeWidth=2;fontSize=10;fontColor=#173F68;" edge="1" parent="1" source="cli_scripts" target="cli_display">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="experiment_band" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7F2FF;fillOpacity=65;strokeColor=#7C3AED;strokeWidth=2;dashed=1;dashPattern=2 4;" vertex="1" parent="1">
+          <mxGeometry x="20" y="845" width="1760" height="235" as="geometry"/>
+        </mxCell>
+        <mxCell id="experiment_label" value="SEPARATE EXPERIMENT — EXERCISE CLASSIFICATION, NOT REP COUNTING" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6D28D9;strokeColor=#6D28D9;fontColor=#FFFFFF;fontSize=14;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="857" width="615" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="exp_videos" value="&lt;b&gt;Labeled Videos&lt;/b&gt;&lt;br&gt;&lt;br&gt;dataset/squat&lt;br&gt;dataset/push-up" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8B5CF6;strokeWidth=2;fontColor=#3B176F;fontSize=13;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="70" y="920" width="225" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="exp_pose" value="&lt;b&gt;YOLO Pose Extraction&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font face=&quot;Courier New&quot;&gt;extract_video_poses.py&lt;/font&gt;&lt;br&gt;30-frame keypoint sequences" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8B5CF6;strokeWidth=2;fontColor=#3B176F;fontSize=12;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="405" y="915" width="300" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="exp_train" value="&lt;b&gt;Train / Evaluate Classifier&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font face=&quot;Courier New&quot;&gt;train_exercise_classifier.py&lt;/font&gt;&lt;br&gt;LSTM or GRU predicts squat vs push-up" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8B5CF6;strokeWidth=2;fontColor=#3B176F;fontSize=12;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="815" y="915" width="340" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="exp_test" value="&lt;b&gt;Test Classifier&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font face=&quot;Courier New&quot;&gt;test_exercise_classifier.py&lt;/font&gt;&lt;br&gt;Predicts the exercise from video/webcam" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8B5CF6;strokeWidth=2;fontColor=#3B176F;fontSize=12;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1265" y="915" width="360" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_exp_pose" value="sample + extract" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#7C3AED;strokeWidth=2;dashed=1;dashPattern=2 4;fontSize=10;fontColor=#6D28D9;" edge="1" parent="1" source="exp_videos" target="exp_pose">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_exp_train" value="pose sequences" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#7C3AED;strokeWidth=2;dashed=1;dashPattern=2 4;fontSize=10;fontColor=#6D28D9;" edge="1" parent="1" source="exp_pose" target="exp_train">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_exp_test" value="trained model" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#7C3AED;strokeWidth=2;dashed=1;dashPattern=2 4;fontSize=10;fontColor=#6D28D9;" edge="1" parent="1" source="exp_train" target="exp_test">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="experiment_note" value="This experiment is not connected to the web app’s live squat / push-up repetition counters." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEE7FF;strokeColor=#8B5CF6;fontColor=#3B176F;fontSize=12;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="70" y="1038" width="1555" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="footer" value="IMPLEMENTED TECHNOLOGIES: Browser HTML/CSS/JS · Python · FastAPI · Ultralytics YOLO · OpenCV · PyTorch · Supabase · MQTT / EMQX" style="text;html=1;strokeColor=none;fillColor=none;fontColor=#475569;fontSize=12;align=center;" vertex="1" parent="1">
+          <mxGeometry x="30" y="1090" width="1740" height="28" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
